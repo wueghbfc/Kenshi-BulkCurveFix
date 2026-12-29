@@ -85,3 +85,24 @@
    - Do **not** perform heavy work or hooking inside `DllMain`; only store `HMODULE` and call `DisableThreadLibraryCalls`.
    - `clang++` on MSYS2 `clang64` links `libc++`/`libunwind` if C++ runtime features are used; compile with pure Win32/C headers and `-fno-exceptions -fno-rtti` and verify via `llvm-objdump -p`.
    - `bulk` (`+0x1a0`) can be legitimately negative (below Strength ~20). Never multiply negative values by `FemaleBulkScale` or clamp them up to `0`.
+
+---
+
+## `AppearanceHuman::applyBodyScale` Bone-by-Bone Breakdown (`0x14052e6c0`)
+- **`Arm bulk` & `Legs bulk`**: `lerp(bulk, 1.0f, 1.27f)` male / `1.24f` female (`[rbp-0x80]`)
+- **`Chest`, `Shoulders`, `Neck`**: `lerp(bulk, 1.0f, 1.13f)` male / `1.12f` female (`[rsp+0x68]`)
+- **`Waist`, `Stomach`, `Pelvis`, `Head`, `Hands`**: `1.00f` (NOT scaled by `bulk`)
+- **Design takeaway**: `bulk = 0.92` (`1.248x` arms vs `1.000x` waist) still produces exaggerated Popeye-like shoulders/arms; `bulk <= 0.50` (`<= 1.135x` arms, `<= 1.065x` chest/shoulders) reads as naturally athletic human proportions.
+
+---
+
+## `OIS64.dll` Keyboard Cooperative Level (`DISCL_NOWINKEY`)
+- **Binary**: `OIS64.dll` (`ImageBase = 0x180000000`, statically imported by `kenshi_x64.exe`)
+- **Cause of blocked `Win + Space` / IME switching**: `kenshi_x64.exe` passes `w32_mouse` only (never `w32_keyboard`). `OIS64.dll` falls back to default `kbSettings = 0x16` (`DISCL_NONEXCLUSIVE | DISCL_FOREGROUND | DISCL_NOWINKEY`), which blocks the Windows key in-game even in Borderless mode.
+- **Target Instruction**: VA `0x18000b5f3` (RVA `0xb5f3`), `mov edx, 0x16` at offset `+7` of pattern.
+- **Unique AOB Signature (23 bytes, 1 match in `OIS64.dll` `.text`)**:
+  ```
+  8B 81 E0 00 00 00 BA 16 00 00 00 83 F8 00 0F 44 C2 89 81 E0 00 00 00
+  ```
+- **In-memory patch**: change immediate byte at `match + 7` from `0x16` to `0x06` (strips `DISCL_NOWINKEY`, keeps `DISCL_NONEXCLUSIVE | DISCL_FOREGROUND`).
+- **Timing**: Ogre loads `Plugins_x64.cfg` DLLs BEFORE OIS initializes (`kenshi.log`: `07:42:45` vs `07:42:55+`), and `OIS64.dll` is already mapped via static import table.

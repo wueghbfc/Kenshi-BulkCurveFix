@@ -36,12 +36,12 @@ struct Config {
 static Config g_cfg = {
     /* enabled         */ 1,
     /* curveMode       */ 1,
-    /* kneeBulk        */ 0.50f,
-    /* maxBulk         */ 0.92f,
-    /* curveSoftness   */ 1.20f,
+    /* kneeBulk        */ 0.35f,
+    /* maxBulk         */ 0.50f,
+    /* curveSoftness   */ 1.50f,
     /* over100Span     */ 3.00f,
     /* minBulk         */ -0.35f,
-    /* baseScale       */ 1.00f,
+    /* baseScale       */ 0.65f,
     /* femaleBulkScale */ 1.00f,
     /* muscleMax       */ 1.00f,
     /* femaleMuscleMax */ 1.00f,
@@ -176,12 +176,12 @@ static void LoadConfig(char* outIniPath, size_t outCap) {
 
     g_cfg.enabled         = ReadIniInt(chosen, "Enabled", 1) ? 1 : 0;
     g_cfg.curveMode       = ReadIniInt(chosen, "CurveMode", 1) ? 1 : 0;
-    g_cfg.kneeBulk        = ReadIniFloat(chosen, "KneeBulk", 0.50f, 0.0f, 10.0f);
-    g_cfg.maxBulk         = ReadIniFloat(chosen, "MaxBulk", 0.92f, 0.0f, 10.0f);
-    g_cfg.curveSoftness   = ReadIniFloat(chosen, "CurveSoftness", 1.20f, 0.10f, 50.0f);
+    g_cfg.kneeBulk        = ReadIniFloat(chosen, "KneeBulk", 0.35f, 0.0f, 10.0f);
+    g_cfg.maxBulk         = ReadIniFloat(chosen, "MaxBulk", 0.50f, 0.0f, 10.0f);
+    g_cfg.curveSoftness   = ReadIniFloat(chosen, "CurveSoftness", 1.50f, 0.10f, 50.0f);
     g_cfg.over100Span     = ReadIniFloat(chosen, "Over100Span", 3.00f, 0.10f, 50.0f);
     g_cfg.minBulk         = ReadIniFloat(chosen, "MinBulk", -0.35f, -2.0f, 1.0f);
-    g_cfg.baseScale       = ReadIniFloat(chosen, "BaseScale", 1.00f, 0.10f, 5.0f);
+    g_cfg.baseScale       = ReadIniFloat(chosen, "BaseScale", 0.65f, 0.10f, 5.0f);
     g_cfg.femaleBulkScale = ReadIniFloat(chosen, "FemaleBulkScale", 1.00f, 0.0f, 2.0f);
     g_cfg.muscleMax       = ReadIniFloat(chosen, "MuscleMax", 1.00f, 0.0f, 1.0f);
     g_cfg.femaleMuscleMax = ReadIniFloat(chosen, "FemaleMuscleMax", 1.00f, 0.0f, 1.0f);
@@ -397,7 +397,7 @@ static void InitializePlugin(const char* entrySource) {
     LoadConfig(iniPath, sizeof(iniPath));
     OpenLogFile(exeDir);
 
-    LogMsg("BulkCurveFix v1.1 loaded via %s", entrySource);
+    LogMsg("BulkCurveFix v1.2 loaded via %s", entrySource);
     LogMsg("Config source: %s", iniPath);
     LogMsg("Params: Enabled=%d CurveMode=%d KneeBulk=%.3f MaxBulk=%.3f CurveSoftness=%.3f Over100Span=%.3f MinBulk=%.3f BaseScale=%.3f FemaleBulkScale=%.3f MuscleMax=%.3f FemaleMuscleMax=%.3f",
            g_cfg.enabled, g_cfg.curveMode, g_cfg.kneeBulk, g_cfg.maxBulk,
